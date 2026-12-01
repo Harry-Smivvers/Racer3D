@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Yosemite Rally 3D</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<!-- ============ HUD ============ -->
+<div id="hud" class="hidden">
+  <div id="hud-tl"><div id="pos">1<small>/6</small></div><div id="lap">RUNDE 1/2</div></div>
+  <div id="hud-tc"><div id="time">0:00.0</div><div id="lasttime"></div></div>
+  <canvas id="minimap" width="150" height="110"></canvas>
+  <div id="hud-speed">
+    <canvas id="tacho" width="260" height="140"></canvas>
+    <div id="speedtxt"><span id="kmh">0</span><small>km/h</small></div>
+    <div id="geartxt">N</div>
+    <div id="boostbar"><i id="boostfill"></i></div>
+  </div>
+  <div id="weather-ind"></div>
+  <button id="btn-pause" class="icon" aria-label="Pause">❚❚</button>
+</div>
+<div id="countdown" class="hidden">3</div>
+<div id="toast" class="hidden"></div>
+
+<!-- ============ Touch-Steuerung ============ -->
+<div id="touch" class="hidden">
+  <div id="steer-zone" class="hidden"><i id="steer-knob"></i></div>
+  <div class="zone left" id="zone-left">
+    <button class="tbtn" id="t-left" aria-label="Links">◀</button>
+    <button class="tbtn" id="t-right" aria-label="Rechts">▶</button>
+  </div>
+  <div class="zone right">
+    <button class="tbtn small" id="t-boost" aria-label="Nitro">N</button>
+    <button class="tbtn" id="t-brake" aria-label="Bremse">▼</button>
+    <button class="tbtn big" id="t-gas" aria-label="Gas">▲</button>
+  </div>
+</div>
+
+<!-- ============ Hauptmenü (über 3D-Szene) ============ -->
+<div id="menu" class="screen left">
+  <div class="menu-col">
+    <div class="logo"><span>YOSEMITE</span><b>RALLY</b></div>
+    <div class="tag">Valley Loop · 7,7 km · echte Höhendaten</div>
+    <button id="btn-start" class="mbtn primary"><span>Schnellstart</span><small id="quick-sum">Falke GT · Mittag · Auto-Wetter</small></button>
+    <button id="btn-garage" class="mbtn"><span>Garage</span><small>Fahrzeug &amp; Lackierung</small></button>
+    <button id="btn-setup" class="mbtn"><span>Rennen einrichten</span><small>Tageszeit · Wetter · Runden</small></button>
+    <button id="btn-settings-menu" class="mbtn"><span>Einstellungen</span><small>Sound · Grafik · Steuerung</small></button>
+  </div>
+  <div class="menu-foot"><span id="best-sum">Bestzeit –</span></div>
+</div>
+
+<!-- ============ Garage ============ -->
+<div id="garage" class="screen hidden">
+  <button id="gar-prev" class="arrow" aria-label="Vorheriges">◀</button>
+  <button id="gar-next" class="arrow right" aria-label="Nächstes">▶</button>
+  <div class="gar-panel">
+    <div class="gar-cls" id="gar-cls">GT-Coupé</div>
+    <h2 id="gar-name">Ventura RS</h2>
+    <div class="stat"><span>Tempo</span><i><b id="st-speed"></b></i></div>
+    <div class="stat"><span>Beschleunigung</span><i><b id="st-accel"></b></i></div>
+    <div class="stat"><span>Grip</span><i><b id="st-grip"></b></i></div>
+    <div class="swatches" id="swatches"></div>
+    <button id="gar-ok" class="mbtn primary slim"><span>Fahrzeug wählen</span></button>
+    <button id="gar-back" class="mbtn slim"><span>Zurück</span></button>
+  </div>
+</div>
+
+<!-- ============ Rennen einrichten (ein Screen) ============ -->
+<div id="setup" class="screen hidden center">
+  <div class="card wide">
+    <h2>Rennen einrichten</h2>
+    <div class="seg-row"><label>Tageszeit</label><div class="seg" data-key="tod"><button data-v="morning">Morgen</button><button data-v="noon">Mittag</button><button data-v="evening">Abend</button></div></div>
+    <div class="seg-row"><label>Wetter</label><div class="seg" data-key="weather"><button data-v="auto">Auto</button><button data-v="clear">Klar</button><button data-v="rain">Regen</button><button data-v="fog">Nebel</button></div></div>
+    <div class="seg-row"><label>Runden</label><div class="seg" data-key="laps"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
+    <div class="seg-row"><label>Gegner</label><div class="seg" data-key="difficulty"><button data-v="easy">Leicht</button><button data-v="normal">Normal</button><button data-v="hard">Schwer</button></div></div>
+    <button id="setup-go" class="mbtn primary slim"><span>Rennen starten</span></button>
+    <button id="setup-back" class="mbtn slim"><span>Zurück</span></button>
+  </div>
+</div>
+
+<!-- ============ Einstellungen ============ -->
+<div id="settings" class="screen hidden center">
+  <div class="card wide">
+    <h2>Einstellungen</h2>
+    <div class="grid2">
+      <label class="row"><span>Sound</span><input type="checkbox" id="set-sound"><i class="sw"></i></label>
+      <label class="row"><span>Musik</span><input type="checkbox" id="set-music"><i class="sw"></i></label>
+      <label class="row"><span>Auto-Gas</span><input type="checkbox" id="set-autogas"><i class="sw"></i></label>
+      <label class="row"><span>Schatten</span><input type="checkbox" id="set-shadows"><i class="sw"></i></label>
+      <label class="row"><span>Grafik</span><select id="set-quality"><option value="low">Niedrig</option><option value="mid">Mittel</option><option value="high">Hoch</option></select></label>
+      <label class="row"><span>Touch-Lenkung</span><select id="set-steer"><option value="buttons">Tasten</option><option value="slide">Slide</option></select></label>
+      <label class="row"><span>Fahrzeug</span><select id="set-car"><option value="falke">Falke GT</option><option value="ventura">Ventura RS</option><option value="pulse">Pulse R</option><option value="bora">Bora S</option></select></label>
+      <label class="row"><span>Wetter</span><select id="set-weather"><option value="auto">Auto</option><option value="clear">Klar</option><option value="rain">Regen</option><option value="fog">Nebel</option></select></label>
+    </div>
+    <button id="btn-settings-close" class="mbtn primary slim"><span>Schließen</span></button>
+  </div>
+</div>
+
+<!-- ============ Pause ============ -->
+<div id="pause" class="screen hidden center">
+  <div class="card">
+    <h2>Pause</h2>
+    <button id="btn-resume" class="mbtn primary slim"><span>Weiter</span></button>
+    <button id="btn-restart" class="mbtn slim"><span>Neustart</span></button>
+    <button id="btn-settings-pause" class="mbtn slim"><span>Einstellungen</span></button>
+    <button id="btn-quit" class="mbtn slim"><span>Hauptmenü</span></button>
+  </div>
+</div>
+
+<!-- ============ Ergebnis ============ -->
+<div id="finish" class="screen hidden center">
+  <div class="card wide">
+    <h2 id="fin-title">Ziel!</h2>
+    <div id="fin-best" class="newbest hidden">★ Neue Bestzeit</div>
+    <div class="fin-cols"><div id="fin-list"></div><div id="fin-laps"></div></div>
+    <button id="btn-again" class="mbtn primary slim"><span>Nochmal</span></button>
+    <button id="btn-fin-garage" class="mbtn slim"><span>Garage</span></button>
+    <button id="btn-fin-menu" class="mbtn slim"><span>Hauptmenü</span></button>
+  </div>
+</div>
+
+<div id="rotate" class="hidden"><div>📱↻<br>Bitte Gerät drehen<br><small>Dieses Spiel läuft im Querformat</small></div></div>
+<div id="loading"><div>Lade Yosemite…</div></div>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/post/CopyShader.js"></script>
+<script src="lib/post/LuminosityHighPassShader.js"></script>
+<script src="lib/post/EffectComposer.js"></script>
+<script src="lib/post/RenderPass.js"></script>
+<script src="lib/post/ShaderPass.js"></script>
+<script src="lib/post/MaskPass.js"></script>
+<script src="lib/post/UnrealBloomPass.js"></script>
+<script src="js/track.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/world.js"></script>
+<script src="js/vegetation.js"></script>
+<script src="js/cars.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
