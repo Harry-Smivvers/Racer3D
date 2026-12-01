@@ -1,0 +1,34 @@
+Racer3D - Credits & Lizenzen
+============================
+
+Code / Bibliotheken
+-------------------
+- three.js r128 inkl. Post-Processing (lib/three.min.js, lib/post/*)
+  Lizenz: MIT - https://threejs.org
+
+Geodaten
+--------
+- Höhendaten (data/dem_inner.png, data/dem_outer.png):
+  Terrain Tiles on AWS (Mapzen/Nextzen; Quellen u. a. USGS 3DEP, SRTM, GMTED)
+  https://registry.opendata.aws/terrain-tiles/
+
+- Straßen- und Flussverlauf (data/yosemite_geo.json):
+  © OpenStreetMap-Mitwirkende, Open Database License (ODbL) 1.0
+  https://www.openstreetmap.org/copyright
+  (Northside Drive, Southside Drive, El Capitan Drive, Merced River;
+  ein ca. 600 m langer Verbinder bei Sentinel/Swinging Bridge ist künstlich ergänzt.)
+
+Texturen
+--------
+- Poly Haven, Lizenz CC0 1.0 - https://polyhaven.com
+  textures/asphalt_*.jpg  - "Asphalt 02"
+  textures/rock_diff.jpg  - "Rock Face 03"
+  textures/grass_diff.jpg - "Aerial Grass Rock"
+  (auf 1k JPEG rekomprimiert)
+
+Eigene Inhalte
+--------------
+- Fahrzeuge: eigene, prozedural erzeugte Modelle mit fiktiven Namen
+  (Falke GT, Ventura RS, Pulse R, Bora S).
+- Bäume, Gras, Wasserfälle: zur Laufzeit per Canvas erzeugt.
+- Sound & Musik: vollständig per WebAudio synthetisiert, keine Samples.
